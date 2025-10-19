@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.hole19golf.com)",
+      "WebFetch(domain:www.golfapi.io)",
+      "WebFetch(domain:golfcourseapi.com)",
+      "WebFetch(domain:api.golfcourseapi.com)",
+      "WebSearch"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
