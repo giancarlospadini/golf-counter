@@ -30,6 +30,10 @@ if ($_POST) {
         $player_model->name = htmlspecialchars($player_name);
 
         if ($player_id = $player_model->joinGame()) {
+            // Salva il player_id nella sessione
+            session_start();
+            $_SESSION['player_id_' . $game_id] = $player_id;
+
             $success = "Iscrizione completata! Sei il giocatore #" . $player_model->position;
 
             if ($game['status'] === 'waiting') {

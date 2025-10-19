@@ -28,15 +28,20 @@ $scorecard = $score_model->getScorecard($game_id);
 $current_hole = $_GET['hole'] ?? 1;
 $current_hole = max(1, min($current_hole, $game['holes']));
 
+// Controlla se tutti hanno completato la buca corrente
+$all_completed = true;
+foreach ($players as $player) {
+    $player_score = $score_model->getPlayerScore($game_id, $player['id'], $current_hole);
+    if (!$player_score || !$player_score['is_completed']) {
+        $all_completed = false;
+        break;
+    }
+}
+
 $my_player_id = $_SESSION['player_id_' . $game_id] ?? null;
 $my_player = null;
 if ($my_player_id) {
     $my_player = $player_model->getById($my_player_id);
-}
-
-if (!$my_player && !empty($players)) {
-    $_SESSION['player_id_' . $game_id] = $players[0]['id'];
-    $my_player = $players[0];
 }
 
 // Carica dati del campo se disponibili
@@ -292,9 +297,69 @@ if ($game['course_id']) {
             margin-bottom: 1rem;
             text-align: center;
         }
+
+        .sync-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sync-indicator.show {
+            opacity: 1;
+        }
+
+        .next-hole-btn {
+            width: 100%;
+            padding: 1.5rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            margin: 1rem 0;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .next-hole-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .finish-game-btn {
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+            animation: none;
+        }
+
+        .finish-game-btn:hover {
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.5);
+        }
     </style>
 </head>
 <body>
+    <div class="sync-indicator" id="syncIndicator">🔄 Aggiornamento...</div>
     <div class="container">
         <div class="header">
             <h1 class="game-title">⛳ <?php echo htmlspecialchars($game['name']); ?></h1>
@@ -345,6 +410,12 @@ if ($game['course_id']) {
                 <a href="join.php?id=<?php echo $game_id; ?>">Unisciti ora!</a>
             </div>
         <?php else: ?>
+            <?php if (!$my_player): ?>
+                <div class="alert">
+                    Non sei registrato in questa partita.
+                    <a href="join.php?id=<?php echo $game_id; ?>" style="color: white; text-decoration: underline;">Unisciti ora!</a>
+                </div>
+            <?php endif; ?>
             <div class="players-grid">
                 <?php foreach ($players as $player):
                     $current_score = $score_model->getPlayerScore($game_id, $player['id'], $current_hole);
@@ -359,7 +430,7 @@ if ($game['course_id']) {
                         <div class="player-header">
                             <span class="player-name"><?php echo htmlspecialchars($player['name']); ?></span>
                             <div class="player-stats">
-                                <span class="player-total">Tot: <?php echo $player_total; ?></span>
+                                <span class="player-total" data-player-total="<?php echo $player['id']; ?>">Tot: <?php echo $player_total; ?></span>
                                 <?php if ($current_hole_data && $current_score): ?>
                                     <span class="hole-vs-par">
                                         <?php
@@ -415,10 +486,92 @@ if ($game['course_id']) {
                     </div>
                 <?php endforeach; ?>
             </div>
+
+            <?php if ($all_completed && !empty($players)): ?>
+                <?php if ($current_hole < $game['holes']): ?>
+                    <a href="scorecard.php?id=<?php echo $game_id; ?>&hole=<?php echo $current_hole + 1; ?>" class="next-hole-btn">
+                        🏌️ Prossima Buca (<?php echo $current_hole + 1; ?>/<?php echo $game['holes']; ?>)
+                    </a>
+                <?php else: ?>
+                    <a href="summary.php?id=<?php echo $game_id; ?>" class="next-hole-btn finish-game-btn">
+                        🏆 Visualizza Risultati Finali
+                    </a>
+                <?php endif; ?>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 
     <script>
+        // Auto-refresh dei punteggi ogni 6 secondi
+        let autoRefreshInterval;
+        const pageAllCompleted = <?php echo $all_completed && !empty($players) ? 'true' : 'false'; ?>;
+
+        function refreshScores() {
+            const indicator = document.getElementById('syncIndicator');
+
+            // Mostra indicatore
+            if (indicator) indicator.classList.add('show');
+
+            fetch('api/get_scores.php?game_id=<?php echo $game_id; ?>&hole_number=<?php echo $current_hole; ?>')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Aggiorna i punteggi visualizzati
+                        data.scores.forEach(score => {
+                            const scoreElement = document.getElementById('score_' + score.player_id);
+                            if (scoreElement) {
+                                const oldValue = parseInt(scoreElement.textContent);
+                                if (oldValue !== score.strokes) {
+                                    // Animazione se il valore è cambiato
+                                    scoreElement.style.transition = 'transform 0.3s ease';
+                                    scoreElement.style.transform = 'scale(1.2)';
+                                    setTimeout(() => {
+                                        scoreElement.style.transform = 'scale(1)';
+                                    }, 300);
+                                }
+                                scoreElement.textContent = score.strokes;
+                            }
+                        });
+
+                        // Aggiorna i totali
+                        data.totals.forEach(playerTotal => {
+                            const totalElement = document.querySelector(`[data-player-total="${playerTotal.id}"]`);
+                            if (totalElement) {
+                                totalElement.textContent = 'Tot: ' + playerTotal.total_strokes;
+                            }
+                        });
+
+                        // Controlla se tutti hanno completato
+                        const allCompleted = data.scores.every(s => s.is_completed === 1);
+
+                        // Ricarica SOLO se non eravamo già in stato "tutti completati"
+                        if (allCompleted && !pageAllCompleted) {
+                            // Ricarica la pagina per mostrare il pulsante "Prossima Buca"
+                            setTimeout(() => location.reload(), 1000);
+                        } else if (!allCompleted) {
+                            // Se qualcuno ha completato (ma non tutti), ricarica per aggiornare UI
+                            const anyCompleted = data.scores.some(s => s.is_completed === 1);
+                            if (anyCompleted) {
+                                const myPlayerId = <?php echo $my_player ? $my_player['id'] : 'null'; ?>;
+                                const othersCompleted = data.scores.some(s => s.is_completed === 1 && s.player_id !== myPlayerId);
+                                if (othersCompleted) {
+                                    setTimeout(() => location.reload(), 1000);
+                                }
+                            }
+                        }
+                    }
+
+                    // Nascondi indicatore dopo 500ms
+                    setTimeout(() => {
+                        if (indicator) indicator.classList.remove('show');
+                    }, 500);
+                })
+                .catch(error => {
+                    console.error('Errore refresh scores:', error);
+                    if (indicator) indicator.classList.remove('show');
+                });
+        }
+
         function updateScore(playerId, change) {
             const scoreElement = document.getElementById('score_' + playerId);
             const currentScore = parseInt(scoreElement.textContent);
@@ -441,6 +594,8 @@ if ($game['course_id']) {
             .then(data => {
                 if (data.success) {
                     scoreElement.textContent = newScore;
+                    // Refresh immediato per sincronizzare con altri dispositivi
+                    refreshScores();
                 }
             });
         }
@@ -464,6 +619,22 @@ if ($game['course_id']) {
                 }
             });
         }
+
+        // Avvia auto-refresh quando la pagina è caricata
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prima refresh immediato
+            refreshScores();
+
+            // Poi ogni 6 secondi
+            autoRefreshInterval = setInterval(refreshScores, 6000);
+        });
+
+        // Ferma il polling quando l'utente lascia la pagina
+        window.addEventListener('beforeunload', function() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+        });
     </script>
 </body>
 </html>
