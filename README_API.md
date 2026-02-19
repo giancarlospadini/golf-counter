@@ -13,13 +13,13 @@
 
 ## 🎯 Panoramica
 
-Golf Counter è un sistema completo per la gestione e ricerca di campi da golf in Italia, con:
+Golf Counter è un sistema completo per la gestione e ricerca di campi da golf a livello mondiale, con:
 
-- **Database di 40+ campi da golf italiani reali** (verificati)
+- **Database di 3400+ campi da golf** da molteplici paesi (Italia, Francia, Spagna, Regno Unito, Svizzera e altri)
 - **API REST pubblica** per accedere ai dati
 - **Pannello di amministrazione** per gestire i campi
 - **Supporto per foto, recensioni e informazioni dettagliate**
-- **Ricerca per nome, città, regione e geolocalizzazione**
+- **Ricerca per nome, città, regione, paese e geolocalizzazione**
 
 ---
 
@@ -120,7 +120,7 @@ Base URL: `https://www.waitless.it/golf/api/v1/`
 
 Parametri:
 - `q` - Ricerca testuale (nome, città, indirizzo)
-- `country` - Filtra per paese (default: Italy)
+- `country` - Filtra per paese (es. Italy, France, Spain, United Kingdom)
 - `state` - Filtra per regione (es. Lazio, Toscana)
 - `city` - Filtra per città
 - `limit` - Numero massimo risultati (default: 50, max: 100)
@@ -175,6 +175,39 @@ Esempio:
 GET /api/v1/courses.php?lat=41.9028&lng=12.4964&radius=30
 ```
 
+Risposta:
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "5 courses found",
+  "data": {
+    "courses": [
+      {
+        "id": 1,
+        "name": "Circolo del Golf Roma Acquasanta",
+        "city": "Roma",
+        "state": "Lazio",
+        "country": "Italy",
+        "address": "Via Appia Nuova, 716/A, 00178 Roma",
+        "latitude": 41.8458,
+        "longitude": 12.5578,
+        "distance": 3.2
+      }
+    ],
+    "count": 5,
+    "search_params": {
+      "latitude": 41.9028,
+      "longitude": 12.4964,
+      "radius_km": 30,
+      "limit": 50
+    }
+  }
+}
+```
+
+**Nota:** I parametri `lat` e `lng` devono essere passati come **query parameters** nell'URL, non come headers.
+
 #### 3. **Dettagli Campo Specifico**
 
 **GET** `/courses?id={id}`
@@ -219,13 +252,15 @@ Risposta:
 {
   "success": true,
   "data": {
-    "total_courses": 42,
-    "total_holes": 756,
+    "total_courses": 3424,
+    "total_holes": 810,
     "by_region": [
-      {"state": "Lazio", "count": 5},
-      {"state": "Toscana", "count": 6}
+      {"state": "Essex", "count": 9},
+      {"state": "Toscana", "count": 9},
+      {"state": "France", "count": 8},
+      {"state": "Normandie", "count": 7}
     ],
-    "last_updated": "2025-01-19 14:30:00"
+    "last_updated": "2026-02-16 12:00:00"
   }
 }
 ```
@@ -380,25 +415,21 @@ for course in data['data']['courses']:
 
 ## 📊 Statistiche Attuali
 
-- **42+ campi da golf** in tutta Italia
-- **12 regioni coperte**
-- **756+ buche** totali
-- **Dati verificati** da fonti ufficiali
+- **3400+ campi da golf** a livello mondiale
+- **170+ regioni** coperte
+- **810+ buche** con dati dettagliati
+- **Dati da fonti multiple**: verificati manualmente + OpenStreetMap
 
-### Regioni Coperte
+### Paesi Coperti
 
-- Lazio (5 campi)
-- Toscana (6 campi)
-- Lombardia (3 campi)
-- Piemonte (3 campi)
-- Veneto (5 campi)
-- Emilia-Romagna (4 campi)
-- Sicilia (3 campi)
-- Sardegna (4 campi)
-- Liguria (3 campi)
-- Campania (1 campo)
-- Puglia (1 campo)
-- Umbria (1 campo)
+- Italia (campi con dati dettagliati e buche)
+- Francia
+- Spagna (150+ campi)
+- Regno Unito (100+ campi)
+- Svizzera (100+ campi)
+- Altri paesi europei
+
+**Nota:** L'import dei dati mondiali è in corso. Molti campi importati da OpenStreetMap potrebbero avere dati incompleti (regione, buche, contatti).
 
 ---
 
@@ -430,4 +461,4 @@ Website: https://www.waitless.it/golf/
 
 ---
 
-**Ultimo aggiornamento**: 19 Gennaio 2025
+**Ultimo aggiornamento**: 16 Febbraio 2026

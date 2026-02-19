@@ -6,9 +6,9 @@
 header('Content-Type: application/json; charset=utf-8');
 
 $docs = [
-    'api_name' => 'Golf Courses Italy API',
+    'api_name' => 'Golf Courses API',
     'version' => '1.0',
-    'description' => 'RESTful API per accedere al database di campi da golf italiani',
+    'description' => 'RESTful API per accedere al database di 3400+ campi da golf mondiali',
     'base_url' => 'https://www.waitless.it/golf/api/v1/',
     'endpoints' => [
         [
@@ -61,6 +61,7 @@ $docs = [
     ],
     'examples' => [
         'search_by_city' => 'https://www.waitless.it/golf/api/v1/courses.php?city=Roma',
+        'search_by_country' => 'https://www.waitless.it/golf/api/v1/courses.php?country=Spain&limit=10',
         'search_by_region' => 'https://www.waitless.it/golf/api/v1/courses.php?state=Toscana',
         'search_nearby' => 'https://www.waitless.it/golf/api/v1/courses.php?lat=45.4642&lng=9.1900&radius=50',
         'get_course' => 'https://www.waitless.it/golf/api/v1/courses.php?id=1',

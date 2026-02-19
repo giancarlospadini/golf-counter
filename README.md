@@ -1,6 +1,6 @@
 # Golf Counter Web App
 
-Una web app PHP/MySQL per tracciare i punteggi nelle partite di golf.
+Una web app PHP/MySQL per tracciare i punteggi nelle partite di golf, con database di 3400+ campi da golf mondiali e API REST pubblica.
 
 ## Caratteristiche
 
@@ -11,6 +11,8 @@ Una web app PHP/MySQL per tracciare i punteggi nelle partite di golf.
 - **Punteggi per buca**: Tracciamento dettagliato buca per buca
 - **Classifica in tempo reale**: Aggiornamenti automatici
 - **Responsive**: Ottimizzato per dispositivi mobili
+- **Database campi**: 3400+ campi da golf da Italia, Francia, Spagna, UK, Svizzera e altri
+- **API REST**: API pubblica per ricerca campi per nome, posizione e geolocalizzazione
 
 ## Struttura File
 
@@ -30,7 +32,11 @@ golf-counter/
 │   └── Score.php          # Model punteggi
 ├── api/
 │   ├── update_score.php   # API aggiornamento punteggi
-│   └── complete_hole.php  # API completamento buca
+│   ├── complete_hole.php  # API completamento buca
+│   └── v1/               # API REST pubblica (courses, stats)
+├── services/
+│   ├── GolfCourseAPI.php  # Client API esterna
+│   └── FallbackGolfData.php # Dati di fallback
 └── database/
     └── schema.sql         # Schema database
 ```

@@ -1,0 +1,9 @@
+# Database dumps
+database/waitless_*.sql
+
+# Claude local settings
+.claude/settings.local.json
+
+# Import logs
+import/*_log*.txt
+import/run_geocoding_loop.sh

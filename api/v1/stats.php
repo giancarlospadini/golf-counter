@@ -46,11 +46,21 @@ try {
     $stmt->execute();
     $total_holes = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
 
+    // Campi per paese
+    $stmt = $conn->prepare("SELECT country, COUNT(*) as count FROM golf_courses WHERE country IS NOT NULL AND country != '' GROUP BY country ORDER BY count DESC");
+    $stmt->execute();
+    $by_country = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Totale paesi
+    $total_countries = count($by_country);
+
     $response = [
         'success' => true,
         'data' => [
             'total_courses' => (int)$total_courses,
             'total_holes' => (int)$total_holes,
+            'total_countries' => $total_countries,
+            'by_country' => $by_country,
             'by_region' => $by_region,
             'by_holes' => $by_holes,
             'last_updated' => date('Y-m-d H:i:s')
