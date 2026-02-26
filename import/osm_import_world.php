@@ -107,8 +107,8 @@ class OsmImportWorld extends ImportBase {
     }
 
     private function importLargeCountry($code, $name, $bbox, $dry_run) {
-        // Dividi latitudine in fasce di ~10 gradi
-        $lat_step = 10;
+        // Usa strip piu' piccoli (5°) per evitare "MySQL server has gone away"
+        $lat_step = 5;
         $south = $bbox[0];
         $north = $bbox[2];
         $west = $bbox[1];
@@ -118,6 +118,9 @@ class OsmImportWorld extends ImportBase {
         for ($lat = $south; $lat < $north; $lat += $lat_step) {
             $strip_north = min($lat + $lat_step, $north);
             $sub_bbox = [$lat, $west, $strip_north, $east];
+
+            // Reconnect DB before each strip to avoid connection timeout
+            $this->reconnectDb();
 
             $this->log("Strip {$strip}: lat {$lat} - {$strip_north}", 'info');
             $this->flush();
@@ -237,6 +240,11 @@ OVERPASS;
                 $pct = round(($i + 1) / $total * 100, 1);
                 echo "<div class='progress'>Progresso: " . ($i + 1) . "/{$total} ({$pct}%)</div>";
                 $this->flush();
+            }
+
+            // Reconnect DB every 500 records to avoid "MySQL server has gone away"
+            if (($i + 1) % 500 === 0) {
+                $this->reconnectDb();
             }
         }
     }

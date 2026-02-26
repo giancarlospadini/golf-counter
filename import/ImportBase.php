@@ -253,6 +253,18 @@ h1 { color: #2c3e50; }
         ];
     }
 
+    /**
+     * Reconnect to the database. Useful for long-running imports
+     * to avoid "MySQL server has gone away" errors.
+     */
+    protected function reconnectDb() {
+        $this->conn = null;
+        $this->course_model = null;
+        $database = new Database();
+        $this->conn = $database->getConnection();
+        $this->course_model = new GolfCourse();
+    }
+
     public function getStats() {
         return $this->stats;
     }

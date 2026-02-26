@@ -5,7 +5,18 @@
       "WebFetch(domain:www.golfapi.io)",
       "WebFetch(domain:golfcourseapi.com)",
       "WebFetch(domain:api.golfcourseapi.com)",
-      "WebSearch"
+      "WebSearch",
+      "WebFetch(domain:rapidapi.com)",
+      "WebFetch(domain:www.waitless.it)",
+      "WebFetch(domain:wiki.openstreetmap.org)",
+      "WebFetch(domain:taginfo.openstreetmap.org)",
+      "WebFetch(domain:gist.github.com)",
+      "Bash(chmod:*)",
+      "Bash(bash /home/spadini/golf-counter/import/run_geocoding_loop.sh)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(curl:*)",
+      "Bash(python3:*)"
     ],
     "deny": [],
     "ask": []
